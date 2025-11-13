@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍎 YOLOv10 水果检测 - Web Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #374151;
+        }
+
+        .upload-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        #canvas {
+            max-width: 100%;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .detection-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+        }
+
+        .detection-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1.1em;
+        }
+
+        .detection-conf {
+            background: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🍎 YOLOv10 水果检测</h1>
+        <p class="subtitle">实时水果识别 · 基于深度学习 · 无需服务器</p>
+
+        <div class="info-box">
+            <h3>✨ 技术亮点</h3>
+            <ul>
+                <li><strong>YOLOv10 架构:</strong> 最新的实时目标检测模型</li>
+                <li><strong>无需 NMS:</strong> 模型输出已经过去重处理</li>
+                <li><strong>纯前端运行:</strong> 使用 ONNX Runtime Web,无需上传图片到服务器</li>
+                <li><strong>13 种水果:</strong> 苹果、香蕉、葡萄、芒果、橙子、菠萝、西瓜等</li>
+            </ul>
+        </div>
+
+        <div class="upload-section">
+            <input type="file" id="imageInput" accept="image/*">
+            <label for="imageInput" class="upload-btn">
+                📁 选择图片
+            </label>
+        </div>
+
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            正在初始化模型...
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div id="resultsSection" class="results-section hidden">
+            <div class="results-header">🎯 检测结果</div>
+            <div id="detectionsList"></div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDetections">0</div>
+                    <div class="stat-label">检测数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="inferenceTime">0ms</div>
+                    <div class="stat-label">推理时间</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgConfidence">0%</div>
+                    <div class="stat-label">平均置信度</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/esm/ort.min.js';
+
+        // 配置 ONNX Runtime
+        ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/';
+
+        // 水果类别
+        const classNames = [
+            'apple', 'avocado', 'banana', 'grape', 'guava', 'kiwi',
+            'mango', 'orange', 'peach', 'pineapple', 'watermelon',
+            'dragon fruit', 'snake fruit'
+        ];
+
+        const classNamesCN = {
+            'apple': '苹果', 'avocado': '牛油果', 'banana': '香蕉',
+            'grape': '葡萄', 'guava': '番石榴', 'kiwi': '猕猴桃',
+            'mango': '芒果', 'orange': '橙子', 'peach': '桃子',
+            'pineapple': '菠萝', 'watermelon': '西瓜',
+            'dragon fruit': '火龙果', 'snake fruit': '蛇皮果'
+        };
+
+        let session = null;
+
+        // 初始化模型
+        async function initModel() {
+            const loading = document.getElementById('loading');
+            loading.classList.remove('hidden');
+
+            try {
+                // 注意: 修改为你的 ONNX 模型路径
+                session = await ort.InferenceSession.create('./best.onnx');
+                console.log('✓ 模型加载成功');
+                loading.innerHTML = '✅ 模型加载成功!';
+                setTimeout(() => loading.classList.add('hidden'), 2000);
+            } catch (error) {
+                console.error('模型加载失败:', error);
+                loading.innerHTML = `❌ 模型加载失败: ${error.message}<br>请确保 best.onnx 在当前目录`;
+            }
+        }
+
+        // 预处理图像
+        function preprocessImage(img) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 640;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 640, 640);
+
+            const imageData = ctx.getImageData(0, 0, 640, 640);
+            const pixels = imageData.data;
+            const input = new Float32Array(3 * 640 * 640);
+
+            for (let i = 0; i < 640 * 640; i++) {
+                input[i] = pixels[i * 4] / 255.0;
+                input[640 * 640 + i] = pixels[i * 4 + 1] / 255.0;
+                input[2 * 640 * 640 + i] = pixels[i * 4 + 2] / 255.0;
+            }
+
+            return input;
+        }
+
+        // 后处理 (YOLOv10 无需 NMS!)
+        function postprocess(output, threshold = 0.25) {
+            const detections = [];
+            for (let i = 0; i < 300; i++) {
+                const offset = i * 6;
+                const conf = output[offset + 4];
+                if (conf > threshold) {
+                    detections.push({
+                        x: output[offset],
+                        y: output[offset + 1],
+                        w: output[offset + 2],
+                        h: output[offset + 3],
+                        confidence: conf,
+                        classId: Math.round(output[offset + 5])
+                    });
+                }
+            }
+            return detections.sort((a, b) => b.confidence - a.confidence);
+        }
+
+        // 绘制结果
+        function drawResults(canvas, img, detections) {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const scaleX = img.width / 640;
+            const scaleY = img.height / 640;
+
+            detections.forEach(det => {
+                const x1 = (det.x - det.w / 2) * scaleX;
+                const y1 = (det.y - det.h / 2) * scaleY;
+                const w = det.w * scaleX;
+                const h = det.h * scaleY;
+
+                const hue = (det.classId * 137) % 360;
+                const color = `hsl(${hue}, 70%, 50%)`;
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x1, y1, w, h);
+
+                const className = classNames[det.classId];
+                const label = `${classNamesCN[className]} ${(det.confidence * 100).toFixed(1)}%`;
+                ctx.font = 'bold 16px Arial';
+                const textWidth = ctx.measureText(label).width;
+
+                ctx.fillStyle = color;
+                ctx.fillRect(x1, y1 - 25, textWidth + 10, 25);
+                ctx.fillStyle = 'white';
+                ctx.fillText(label, x1 + 5, y1 - 7);
+            });
+        }
+
+        // 显示检测结果列表
+        function displayResults(detections, inferenceTime) {
+            const section = document.getElementById('resultsSection');
+            const list = document.getElementById('detectionsList');
+
+            section.classList.remove('hidden');
+
+            list.innerHTML = detections.map((det, i) => {
+                const className = classNames[det.classId];
+                return `
+                    <div class="detection-item">
+                        <span class="detection-name">
+                            ${i + 1}. ${classNamesCN[className]} (${className})
+                        </span>
+                        <span class="detection-conf">${(det.confidence * 100).toFixed(1)}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 更新统计
+            document.getElementById('totalDetections').textContent = detections.length;
+            document.getElementById('inferenceTime').textContent = inferenceTime + 'ms';
+
+            const avgConf = detections.length > 0
+                ? detections.reduce((sum, d) => sum + d.confidence, 0) / detections.length
+                : 0;
+            document.getElementById('avgConfidence').textContent = (avgConf * 100).toFixed(1) + '%';
+        }
+
+        // 处理图片
+        async function handleImage(file) {
+            if (!session) {
+                alert('模型未加载,请刷新页面重试');
+                return;
+            }
+
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            await img.decode();
+
+            const loading = document.getElementById('loading');
+            loading.classList.remove('hidden');
+            loading.innerHTML = '<div class="spinner"></div> 正在检测...';
+
+            const startTime = performance.now();
+
+            // 推理
+            const inputData = preprocessImage(img);
+            const tensor = new ort.Tensor('float32', inputData, [1, 3, 640, 640]);
+            const results = await session.run({ images: tensor });
+            const detections = postprocess(results.output0.data);
+
+            const inferenceTime = Math.round(performance.now() - startTime);
+
+            // 显示结果
+            const canvas = document.getElementById('canvas');
+            drawResults(canvas, img, detections);
+            displayResults(detections, inferenceTime);
+
+            loading.classList.add('hidden');
+            console.log(`检测到 ${detections.length} 个水果,耗时 ${inferenceTime}ms`);
+        }
+
+        // 事件监听
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleImage(file);
+        });
+
+        // 初始化
+        initModel();
+    </script>
+</body>
+
+</html>

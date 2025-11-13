@@ -1,0 +1,9 @@
+[project]
+name = "my_project"
+version = "0.1.0"
+dependencies = [
+    "pandas",
+    "torch",
+    "geemap"
+    # ...其他你直接使用的包
+]

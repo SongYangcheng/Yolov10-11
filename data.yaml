@@ -1,0 +1,67 @@
+# YOLOv10 水果检测数据集配置
+# 路径配置 (相对路径或绝对路径)
+path: D:/Users/25711/下载/MyFruit.v1i.yolov11  # 数据集根目录
+
+# 图片路径 (相对于 path)
+train: train/images  # 训练集图片
+val: valid/images    # 验证集图片
+test: test/images    # 测试集图片 (可选)
+
+# 标签路径会自动推断为:
+# train/labels, valid/labels, test/labels
+
+# 类别数量
+nc: 35  # 水果种类数量
+
+# 类别名称 (按顺序对应标签 0, 1, 2, ...)
+names:
+  - Apricots              # 0
+  - Cherries              # 1
+  - Durian                # 2
+  - Mulberries            # 3
+  - Raspberry             # 4
+  - Ripe dragon fruit     # 5
+  - Unripe dragon fruit   # 6
+  - apple                 # 7
+  - banana                # 8
+  - cantaloupe            # 9
+  - coconut               # 10
+  - figfruit              # 11
+  - grape                 # 12
+  - guava                 # 13
+  - jackfruit             # 14
+  - jambu                 # 15
+  - jujube                # 16
+  - kiwi                  # 17
+  - longan                # 18
+  - lychee                # 19
+  - mango                 # 20
+  - mangoteen             # 21
+  - orange                # 22
+  - papaya                # 23
+  - peach                 # 24
+  - pear                  # 25
+  - persimmon             # 26
+  - pomegranate           # 27
+  - rambutan              # 28
+  - ripeBlueberries       # 29
+  - ripeStrawberry        # 30
+  - sugarcane             # 31
+  - unripeBlueberries     # 32
+  - unripeStrawberry      # 33
+  - water melon           # 34
+
+# 注意事项:
+# 1. 数据集结构:
+#    MyFruit.v1i.yolov11/
+#    ├── test/
+#    │   ├── images/
+#    │   └── labels/
+#    ├── train/
+#    │   ├── images/
+#    │   └── labels/
+#    └── valid/
+#        ├── images/
+#        └── labels/
+# 2. 每张图片对应一个同名的 .txt 标注文件
+# 3. 标注格式: class x_center y_center width height (归一化到 0-1)
